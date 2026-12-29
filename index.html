@@ -263,6 +263,21 @@ dialog.dlg-wide{max-width:1020px;max-height:92vh;overflow:auto}
 @media (max-width:760px){.faixa .foto{height:140px;border-radius:16px}.faixa-trilho,.faixa-grupo{gap:10px}}
 @media (prefers-reduced-motion:reduce){.faixa.on{overflow-x:auto}.faixa.on .faixa-trilho{animation:none}}
 
+/* Experiências — cartões em loop */
+#depoimentos .sec-head{margin-bottom:28px}
+.faixa-dep .faixa-trilho,.faixa-dep .faixa-grupo{align-items:stretch;gap:18px}
+.faixa-dep{padding-block:6px}
+.dep{flex:none;width:370px;margin:0;display:flex;flex-direction:column;gap:14px;background:#fff;border:1px solid var(--line);border-radius:24px;padding:24px;box-shadow:0 10px 30px -18px rgba(123,25,34,.25);white-space:normal}
+.dep header{display:flex;align-items:center;gap:12px}
+.dep-av{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--nude);color:var(--wine);font-family:var(--f-display);font-size:1.15rem}
+.dep header strong{display:block;font-size:.95rem;color:var(--ink);word-break:break-word}
+.dep header small{display:block;font-size:.74rem;letter-spacing:.04em;color:var(--ink-soft)}
+.dep-stars{color:var(--champagne);letter-spacing:.14em;font-size:1.05rem;line-height:1}
+.dep blockquote{margin:0;font-size:.98rem;line-height:1.6;color:var(--ink)}
+.dep-google blockquote{font-family:var(--f-display);font-size:1.08rem}
+.dep-bolha{display:inline-block;background:var(--offwhite);border:1px solid var(--line);border-radius:18px 18px 18px 5px;padding:12px 16px}
+@media (max-width:760px){.dep{width:290px;padding:20px}.faixa-dep .faixa-trilho,.faixa-dep .faixa-grupo{gap:12px}}
+
 /* Agendamento */
 .booking{display:grid;grid-template-columns:.9fr 1.1fr;gap:clamp(32px,6vw,72px);align-items:start}
 .booking-copy{display:grid;gap:22px;min-width:0}
@@ -493,11 +508,13 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);
 <section id="depoimentos">
   <div class="wrap">
     <div class="sec-head">
-      <span class="eyebrow">Depoimentos</span>
+      <span class="eyebrow">Experiências</span>
       <h2>Quem já passou <em>por aqui</em></h2>
-      <p class="lead">Relatos publicados com autorização das pacientes.</p>
+      <p class="lead">Palavras de pacientes, publicadas com autorização.</p>
     </div>
-    <div class="testis" id="testis"></div>
+  </div>
+  <div class="faixa faixa-dep reveal" id="faixa-dep" aria-label="Avaliações e mensagens de pacientes">
+    <div class="faixa-trilho"><div class="faixa-grupo"></div></div>
   </div>
 </section>
 
@@ -740,7 +757,20 @@ const DETALHES = {
     cuidados:["Informe medicamentos, alergias e condições de saúde na avaliação","Siga as orientações entregues após o atendimento"]}
 };
 
-const DEPOIMENTOS = [];
+const DEPOIMENTOS = [
+  {"tipo": "google", "nome": "Andrea F.", "texto": "Kellen é uma profissional competente na área de estética onde avalia, explica, esclarecendo cada procedimento e seus cuidados para ficarmos cada vez mais lindas. Recomendo de olhos fechados. O prédio em que atende tem excelente localização e fácil acesso para quem mora em Barueri, Santana de Parnaíba e adjacências."},
+  {"tipo": "msg", "nome": "Paciente", "texto": "Eu amei até inchada. Foi no dia que a gente fez. Já tá menor. Mas passei pra te agradecer, por ser tão maravilhosa e dedicada no que faz e por me deixar mais linda 😍🙈"},
+  {"tipo": "google", "nome": "Catharina M.", "texto": "Melhor botox que já fiz! A Dra Kellen é muito atenciosa. Recomendo muito!"},
+  {"tipo": "insta", "nome": "@thaysmeirelesn", "texto": "Meu preenchimento labial ficou super natural e harmônico! Amei o cuidado e o olhar equilibrado que você tem! Recomendo mil vezes o seu trabalho! 😍😍"},
+  {"tipo": "google", "nome": "Monique M.", "texto": "Maravilhosa, Dra Kellen é extremamente atenciosa e competente. Valores justos e qualidade."},
+  {"tipo": "msg", "nome": "Paciente", "texto": "Obrigada por tanto carinho, atenção e tranquilidade durante todo esse processo 🥹✨ Era algo que eu desejava muito ✨"},
+  {"tipo": "google", "nome": "Maria L.", "texto": "Ótima profissional, meus procedimentos ficaram ótimos, adorei o resultado, recomendo muito!!"},
+  {"tipo": "msg", "nome": "Paciente", "texto": "Não sei se é impressão, mas já estou me vendo diferente 😄"},
+  {"tipo": "google", "nome": "Ana Paula B.", "texto": "Fiz uma aula de Skin Care com a Dra. Com produtos coreanos. Ela foi ótima. Explicou super bem a composição dos produtos e como deve ser usado. Explicou detalhadamente a importância da rotina diária e dos cuidados que devemos ter com a pele."},
+  {"tipo": "insta", "nome": "@stephanieferreira.beauty", "texto": "Eu amei, obrigada por entregar esse trabalho incrível 😍👏"},
+  {"tipo": "msg", "nome": "Paciente", "texto": "Obrigada por me acolher e me presentear com algo que eu já tinha e esqueci ao longo desse tempo 🥹💗✨"},
+  {"tipo": "msg", "nome": "Paciente", "texto": "Gostei muito do seu atendimento. Seu trabalho é excelente. Muito obrigada."}
+];
 
 /* ---------- RASTREAMENTO (Google Ads / Meta Ads) ----------
    Insira aqui o Google Tag Manager e o Meta Pixel, carregando-os
@@ -852,9 +882,16 @@ function monograma(){ $$(".foto:not(.real)").forEach(f=>{ if(!f.querySelector(".
 monograma();
 
 /* Depoimentos */
-$("#testis").innerHTML = DEPOIMENTOS.length
-  ? DEPOIMENTOS.map(d=>`<figure class="testi"><blockquote>“${d.texto}”</blockquote><footer><strong>${d.nome}</strong> · ${d.tratamento}</footer></figure>`).join("")
-  : `<div class="testi empty"><strong>Espaço reservado para depoimentos</strong><p>Esta seção exibirá relatos reais de clientes, publicados somente com autorização por escrito. Enquanto não houver depoimentos autorizados, este bloco pode ser removido ou mantido oculto.</p></div>`;
+(function(){
+  const ORIGEM={google:"Avaliação no Google",insta:"Comentário no Instagram",msg:"Mensagem de paciente"};
+  const esc=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  const ini=n=>(n.replace("@","").trim()[0]||"•").toUpperCase();
+  $("#faixa-dep .faixa-grupo").innerHTML = DEPOIMENTOS.map(d=>`<figure class="dep dep-${d.tipo}">
+    <header><span class="dep-av" aria-hidden="true">${esc(ini(d.nome))}</span><div><strong>${esc(d.nome)}</strong><small>${ORIGEM[d.tipo]||""}</small></div></header>
+    ${d.tipo==="google"?'<div class="dep-stars" role="img" aria-label="5 de 5 estrelas">★★★★★</div>':""}
+    <blockquote>${d.tipo==="google"?"":"<span class=\"dep-bolha\">"}${esc(d.texto)}${d.tipo==="google"?"":"</span>"}</blockquote>
+  </figure>`).join("");
+})();
 
 /* Menu mobile */
 const nav=$("#nav"), mb=$("#menuBtn");
@@ -974,26 +1011,31 @@ if("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: red
 })();
 </script>
 <script>
-/* Galeria em loop: repete o grupo de fotos até preencher a tela e anima sem emendas */
+/* Faixas em loop (galeria e experiências): repete o grupo até preencher a tela e anima sem emendas */
 (function(){
-  const faixa=document.getElementById("faixa"); if(!faixa) return;
-  const trilho=faixa.querySelector(".faixa-trilho"), base=trilho.querySelector(".faixa-grupo");
-  const orig=base.cloneNode(true);
-  function monta(){
-    trilho.innerHTML=""; trilho.appendChild(orig.cloneNode(true));
-    const larg=trilho.firstElementChild.getBoundingClientRect().width||1;
-    let n=Math.max(1,Math.ceil(faixa.clientWidth/larg));
-    for(let k=1;k<n;k++) trilho.appendChild(orig.cloneNode(true));
-    const metade=Array.from(trilho.children);
-    metade.forEach(g=>{const c=g.cloneNode(true); c.setAttribute("aria-hidden","true"); c.querySelectorAll("img").forEach(i=>{i.alt="";i.loading="eager"}); trilho.appendChild(c)});
-    faixa.style.setProperty("--dur",Math.max(20,Math.round(larg*n/45))+"s");
-    faixa.classList.add("on");
+  function faixaLoop(faixa,vel){
+    const trilho=faixa.querySelector(".faixa-trilho"), base=trilho.querySelector(".faixa-grupo");
+    if(!base||!base.children.length) return;
+    const orig=base.cloneNode(true); let pronto=false;
+    function monta(){
+      trilho.innerHTML=""; trilho.appendChild(orig.cloneNode(true));
+      const larg=trilho.firstElementChild.getBoundingClientRect().width||1;
+      const n=Math.max(1,Math.ceil(faixa.clientWidth/larg));
+      for(let k=1;k<n;k++) trilho.appendChild(orig.cloneNode(true));
+      Array.from(trilho.children).forEach(g=>{const c=g.cloneNode(true); c.setAttribute("aria-hidden","true"); c.querySelectorAll("img").forEach(i=>{i.alt="";i.loading="eager"}); trilho.appendChild(c)});
+      faixa.style.setProperty("--dur",Math.max(20,Math.round(larg*n/vel))+"s");
+      faixa.classList.add("on");
+    }
+    function inicia(){ if(pronto) return; pronto=true; monta(); let t; addEventListener("resize",()=>{clearTimeout(t);t=setTimeout(monta,250)}); }
+    function carrega(){
+      const imgs=Array.from(base.querySelectorAll("img")); imgs.forEach(i=>i.loading="eager");
+      Promise.all(imgs.map(i=>i.decode?i.decode().catch(()=>{}):0)).then(inicia); setTimeout(inicia,2500);
+    }
+    if("IntersectionObserver" in window){ const io=new IntersectionObserver(e=>{ if(e[0].isIntersecting){ io.disconnect(); carrega(); } },{rootMargin:"700px 0px"}); io.observe(faixa); }
+    else carrega();
   }
-  const pronto=()=>{ if(!pronto.f){pronto.f=1; monta(); let t; addEventListener("resize",()=>{clearTimeout(t);t=setTimeout(monta,250)})} };
-  function carrega(){ const imgs=Array.from(base.querySelectorAll("img")); imgs.forEach(i=>i.loading="eager");
-    Promise.all(imgs.map(i=>i.decode?i.decode().catch(()=>{}):0)).then(pronto); setTimeout(pronto,2500); }
-  if("IntersectionObserver" in window){ const io=new IntersectionObserver(e=>{ if(e[0].isIntersecting){ io.disconnect(); carrega(); } },{rootMargin:"700px 0px"}); io.observe(faixa); }
-  else carrega();
+  const g=document.getElementById("faixa"), d=document.getElementById("faixa-dep");
+  if(g) faixaLoop(g,45); if(d) faixaLoop(d,38);
 })();
 </script>
 </body>
